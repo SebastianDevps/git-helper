@@ -14,7 +14,7 @@ const path = require('path');
 const os = require('os');
 
 // Hook Python code (from cli.js template)
-const HOOK_CODE = `#!/usr/bin/env python
+const HOOK_CODE = `#!/usr/bin/env python3
 import sys
 import re
 
@@ -49,7 +49,7 @@ function testHookWithMessage(msg, shouldPass, description) {
 
   try {
     // Run Python hook with temp file
-    const result = spawnSync('python', [hookFile, tmpFile], {
+    const result = spawnSync(PYTHON, [hookFile, tmpFile], {
       encoding: 'utf8'
     });
 
@@ -74,9 +74,13 @@ function testHookWithMessage(msg, shouldPass, description) {
   }
 }
 
+// Same order as cli.js: python3 first, then python.
+const PYTHON = ['python3', 'python'].find(
+  (cmd) => spawnSync(cmd, ['--version'], { encoding: 'utf8' }).status === 0
+);
+
 function checkPython() {
-  const result = spawnSync('python', ['--version'], { encoding: 'utf8' });
-  return result.status === 0;
+  return PYTHON !== undefined;
 }
 
 console.log('\n🧪 Testing Python Hook Validator\n');
