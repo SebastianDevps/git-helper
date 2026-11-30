@@ -44,23 +44,29 @@ function checkGitRepo() {
   }
 }
 
-function checkPython() {
-  try {
-    execSync('python --version', { stdio: 'ignore' });
-    return true;
-  } catch {
+/**
+ * Interpreter the hook will run with: python3 first (macOS and most Linux only ship python3),
+ * then python (usual on Windows). Returns null when neither is available.
+ */
+function findPython() {
+  for (const cmd of ['python3', 'python']) {
     try {
-      execSync('python3 --version', { stdio: 'ignore' });
-      return true;
+      execSync(`${cmd} --version`, { stdio: 'ignore' });
+      return cmd;
     } catch {
-      return false;
+      // try the next one
     }
   }
+  return null;
+}
+
+function checkPython() {
+  return findPython() !== null;
 }
 
 function getTemplateContent(templateName) {
   const templates = {
-    'commit-msg-hook': `#!/usr/bin/env python
+    'commit-msg-hook': `#!/usr/bin/env ${findPython() || 'python3'}
 import sys
 import re
 

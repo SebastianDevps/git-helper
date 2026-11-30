@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1] - 2026-11-30
+
+### 🐛 Fixed
+
+- **The hook runs with the Python the installer found.** It used to always write `#!/usr/bin/env python`, even when only `python3` was available (default on macOS and most Linux), so every commit failed with `env: python: No such file or directory` before validating. It now writes `python3` when available, otherwise `python`.
+- The hook validator script uses the same detection, so it no longer skips silently on machines with only `python3`.
+
 ## [1.2.0] - 2025-01-30
 
 ### 📜 License & Copyright
